@@ -60,8 +60,8 @@ a:hover {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 1.4rem;
-  padding: 0.9rem 0;
+  gap: 0.75rem 1.25rem;
+  padding: 0.9rem 1rem;
 }
 
 .brand {
@@ -87,15 +87,20 @@ a:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem 0.95rem;
+  gap: 0.45rem 0.75rem;
 }
 
 .nav-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 34px;
   color: #e6efe9;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 500;
-  padding: 0.3rem 0.5rem;
+  padding: 0 0.55rem;
   border-radius: 4px;
+  white-space: nowrap;
 }
 
 .nav-links a:hover,
@@ -114,10 +119,14 @@ a:hover {
 .avatar-sm {
   width: 28px;
   height: 28px;
+  min-width: 28px;
   border-radius: 50%;
   object-fit: cover;
   border: 1.5px solid #d1ddd6;
   background: #315343;
+  flex-shrink: 0;
+  overflow: hidden;
+  line-height: 1;
 }
 
 .avatar-fallback {
@@ -126,8 +135,8 @@ a:hover {
   justify-content: center;
   background: #315343;
   color: #ffffff;
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.72rem;
+  font-weight: 700;
 }
 
 .avatar-lg {
@@ -137,6 +146,8 @@ a:hover {
   object-fit: cover;
   border: 2px solid var(--border);
   background: #ebe4d6;
+  flex-shrink: 0;
+  overflow: hidden;
 }
 
 .avatar-lg.avatar-fallback {
@@ -145,7 +156,8 @@ a:hover {
 }
 
 .inline-form {
-  display: inline;
+  display: inline-flex;
+  align-items: center;
   margin: 0;
 }
 
@@ -154,9 +166,11 @@ a:hover {
   border: 1px solid rgba(255, 255, 255, 0.35);
   color: #ffffff;
   font-size: 0.85rem;
-  padding: 0.28rem 0.6rem;
+  height: 34px;
+  padding: 0 0.7rem;
   border-radius: 4px;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .btn-link-nav:hover {
