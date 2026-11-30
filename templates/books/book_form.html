@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Edit Book Listing{% else %}List a Book{% endif %} | Book Exchange Hub{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% if is_edit %}Update Book Listing{% else %}List a Book for Exchange{% endif %}</h1>
+    <p class="page-sub">ISBN checksums, edition numbers, and copy counts are validated on submission.</p>
+  </div>
+</div>
+
+<div class="card form-card">
+  <form method="post" data-validate="book">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="alert alert-error">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="form-grid">
+      <div class="form-group full">
+        <label for="{{ form.title.id_for_label }}">Book Title</label>
+        {{ form.title }}
+        {{ form.title.errors }}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.author.id_for_label }}">Author(s)</label>
+        {{ form.author }}
+        {{ form.author.errors }}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.isbn.id_for_label }}">ISBN (10 or 13 digits)</label>
+        {{ form.isbn }}
+        {{ form.isbn.errors }}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.subject.id_for_label }}">Subject Area</label>
+        {{ form.subject }}
+        {{ form.subject.errors }}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.availability.id_for_label }}">Availability Status</label>
+        {{ form.availability }}
+        {{ form.availability.errors }}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.edition.id_for_label }}">Edition (1&ndash;50)</label>
+        {{ form.edition }}
+        {{ form.edition.errors }}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.copy_count.id_for_label }}">Copies Available (1&ndash;100)</label>
+        {{ form.copy_count }}
+        {{ form.copy_count.errors }}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.condition.id_for_label }}">Physical Condition</label>
+        {{ form.condition }}
+        {{ form.condition.errors }}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.pickup_note.id_for_label }}">Pickup / Handoff Spot</label>
+        {{ form.pickup_note }}
+        {{ form.pickup_note.errors }}
+      </div>
+
+      <div class="form-group full">
+        <label for="{{ form.notes.id_for_label }}">Additional Notes (optional)</label>
+        {{ form.notes }}
+        {{ form.notes.errors }}
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <button type="submit" class="btn btn-primary">{% if is_edit %}Save Changes{% else %}Publish Book{% endif %}</button>
+      <a href="{% if is_edit %}{% url 'books:detail' book.pk %}{% else %}{% url 'books:catalog' %}{% endif %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

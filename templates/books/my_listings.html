@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}My Books | Book Exchange Hub{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>My Shared Books</h1>
+    <p class="page-sub">Manage availability and respond to incoming resident requests.</p>
+  </div>
+  <a href="{% url 'books:create' %}" class="btn btn-primary">+ List Another Book</a>
+</div>
+
+{% if books %}
+  <div class="book-grid">
+    {% for book in books %}
+      <article class="book-card status-{{ book.availability }}">
+        <div>
+          <div class="badge-row">
+            {% if book.availability == 'available' %}
+              <span class="badge badge-available">Available</span>
+            {% elif book.availability == 'reserved' %}
+              <span class="badge badge-reserved">Reserved</span>
+            {% else %}
+              <span class="badge badge-borrowed">Borrowed</span>
+            {% endif %}
+            <span class="badge badge-subject">{{ book.inquiries.count }} inquir{{ book.inquiries.count|pluralize:"y,ies" }}</span>
+          </div>
+          <h2 class="book-title"><a href="{% url 'books:detail' book.pk %}">{{ book.title }}</a></h2>
+          <p class="book-author">by {{ book.author }}</p>
+          <div class="book-meta">
+            <span>ISBN: {{ book.isbn }}</span>
+            <span>Edition {{ book.edition }} &middot; {{ book.copy_count }} cop{{ book.copy_count|pluralize:"y,ies" }}</span>
+          </div>
+        </div>
+        <div class="actions-row" style="padding-top: 0.5rem; border-top: 1px solid #efeae0;">
+          <a href="{% url 'books:detail' book.pk %}" class="btn btn-secondary btn-sm">View</a>
+          <a href="{% url 'books:update' book.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+          <a href="{% url 'books:delete' book.pk %}" class="btn btn-danger btn-sm">Delete</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card">
+    <p style="margin: 0 0 0.75rem;">You haven't listed any textbooks or study guides yet.</p>
+    <a href="{% url 'books:create' %}" class="btn btn-primary">List Your First Book</a>
+  </div>
+{% endif %}
+{% endblock %}
