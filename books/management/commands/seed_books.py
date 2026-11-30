@@ -9,6 +9,20 @@ class Command(BaseCommand):
     help = 'Seed realistic academic books and sample resident accounts.'
 
     def handle(self, *args, **options):
+        admin_user, a_created = User.objects.get_or_create(
+            username='admin',
+            defaults={
+                'first_name': 'Library',
+                'last_name': 'Admin',
+                'email': 'admin@housing.edu',
+                'is_staff': True,
+                'is_superuser': True,
+            },
+        )
+        if a_created:
+            admin_user.set_password('AdminPass123!')
+            admin_user.save()
+
         u1, c1 = User.objects.get_or_create(
             username='kavya_b',
             defaults={'first_name': 'Kavya', 'last_name': 'Bhat', 'email': 'kavya.b@housing.edu'},
