@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Permission Denied | Book Exchange Hub{% endblock %}
+{% block content %}
+<div class="card form-card">
+  <h1 style="margin-top: 0;">Owner Permission Required</h1>
+  <p>Only the resident who listed this book can edit, delete, or respond to its borrow requests.</p>
+  <a href="{% url 'books:catalog' %}" class="btn btn-secondary">Return to Catalog</a>
+</div>
+{% endblock %}

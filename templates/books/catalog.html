@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Book Catalog | Community Book Exchange Hub{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Academic Book &amp; Resource Catalog</h1>
+    <p class="page-sub">
+      {{ available_count }} available now &middot; {{ total_count }} total listing{{ total_count|pluralize }} shared by residents
+    </p>
+  </div>
+  {% if user.is_authenticated %}
+    <a href="{% url 'books:create' %}" class="btn btn-primary">+ List a Book</a>
+  {% else %}
+    <a href="{% url 'accounts:signup' %}" class="btn btn-primary">Join to List Books</a>
+  {% endif %}
+</div>
+
+<div class="card">
+  <form method="get" action="{% url 'books:catalog' %}" class="filter-bar">
+    <div>
+      <label for="id_q">Search Catalog</label>
+      <input type="text" id="id_q" name="q" value="{{ query }}" placeholder="Title, author, or ISBN...">
+    </div>
+    <div>
+      <label for="id_subject">Subject</label>
+      <select id="id_subject" name="subject">
+        <option value="">All Subjects</option>
+        {% for key, label in subject_choices %}
+          <option value="{{ key }}" {% if selected_subject == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="id_availability">Status</label>
+      <select id="id_availability" name="availability">
+        <option value="">Any Status</option>
+        {% for key, label in availability_choices %}
+          <option value="{{ key }}" {% if selected_availability == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="actions-row">
+      <button type="submit" class="btn btn-primary">Search</button>
+      {% if query or selected_subject or selected_availability %}
+        <a href="{% url 'books:catalog' %}" class="btn btn-secondary">Clear</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+{% if page_notice %}
+  <div class="alert alert-notice">{{ page_notice }}</div>
+{% endif %}
+
+{% if books %}
+  <div class="book-grid">
+    {% for book in books %}
+      <article class="book-card status-{{ book.availability }}">
+        <div>
+          <div class="badge-row">
+            {% if book.availability == 'available' %}
+              <span class="badge badge-available">Available</span>
+            {% elif book.availability == 'reserved' %}
+              <span class="badge badge-reserved">Reserved</span>
+            {% else %}
+              <span class="badge badge-borrowed">Borrowed</span>
+            {% endif %}
+            <span class="badge badge-subject">{{ book.get_subject_display }}</span>
+          </div>
+
+          <h2 class="book-title">
+            <a href="{% url 'books:detail' book.pk %}">{{ book.title }}</a>
+          </h2>
+          <p class="book-author">by {{ book.author }}</p>
+
+          <div class="book-meta">
+            <span><strong>ISBN:</strong> {{ book.isbn }}</span>
+            <span><strong>Edition:</strong> {{ book.edition }} &middot; <strong>Copies:</strong> {{ book.copy_count }}</span>
+            <span><strong>Condition:</strong> {{ book.get_condition_display }}</span>
+          </div>
+        </div>
+
+        <div class="book-card-footer">
+          <span class="owner-pill">
+            {% if book.owner.resident_profile.avatar %}
+              <img src="{{ book.owner.resident_profile.avatar.url }}" alt="{{ book.owner.username }}" class="avatar-sm">
+            {% else %}
+              <span class="avatar-sm avatar-fallback">{{ book.owner.resident_profile.initials }}</span>
+            {% endif %}
+            <span>{{ book.owner.username }}</span>
+          </span>
+          <a href="{% url 'books:detail' book.pk %}" class="btn btn-secondary btn-sm">Details</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+
+  {% if page_obj.paginator.num_pages > 1 %}
+    <nav class="pagination" aria-label="Book catalog pagination">
+      <div style="font-size: 0.88rem; color: var(--text-muted);">
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} ({{ page_obj.paginator.count }} books)
+      </div>
+
+      <div class="page-links">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}&q={{ query|urlencode }}&subject={{ selected_subject|urlencode }}&availability={{ selected_availability|urlencode }}">&laquo; Previous</a>
+        {% else %}
+          <span class="disabled">&laquo; Previous</span>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+          {% if num == page_obj.number %}
+            <span class="current">{{ num }}</span>
+          {% else %}
+            <a href="?page={{ num }}&q={{ query|urlencode }}&subject={{ selected_subject|urlencode }}&availability={{ selected_availability|urlencode }}">{{ num }}</a>
+          {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}&q={{ query|urlencode }}&subject={{ selected_subject|urlencode }}&availability={{ selected_availability|urlencode }}">Next &raquo;</a>
+        {% else %}
+          <span class="disabled">Next &raquo;</span>
+        {% endif %}
+      </div>
+    </nav>
+  {% endif %}
+{% else %}
+  <div class="card">
+    <p style="margin: 0;">No books match that query. Try clearing filters or list a textbook yourself.</p>
+  </div>
+{% endif %}
+{% endblock %}

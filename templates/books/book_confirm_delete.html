@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Delete Book Listing | Book Exchange Hub{% endblock %}
+
+{% block content %}
+<div class="card form-card">
+  <h1 style="margin-top: 0; color: var(--danger);">Remove Book Listing</h1>
+  <p>
+    Are you sure you want to delete <strong>{{ book.title }}</strong> (ISBN {{ book.isbn }}) from the community hub?
+  </p>
+
+  <form method="post" class="actions-row">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, Remove Listing</button>
+    <a href="{% url 'books:detail' book.pk %}" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

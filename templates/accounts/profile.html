@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}My Profile | Book Exchange Hub{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Resident Profile &amp; Avatar</h1>
+    <p class="page-sub">Keep your housing unit and profile picture up to date for peer handoffs.</p>
+  </div>
+</div>
+
+<div class="card form-card">
+  <div class="profile-header">
+    {% if profile.avatar %}
+      <img src="{{ profile.avatar.url }}" alt="{{ user.username }} avatar" class="avatar-lg">
+    {% else %}
+      <span class="avatar-lg avatar-fallback">{{ profile.initials }}</span>
+    {% endif %}
+    <div>
+      <h2 style="margin: 0 0 0.2rem;">{{ user.get_full_name|default:user.username }}</h2>
+      <div style="color: var(--text-muted); font-size: 0.9rem;">
+        @{{ user.username }} &middot; {{ profile.hostel_block }}
+      </div>
+      <div style="color: var(--text-muted); font-size: 0.85rem;">{{ user.email }}</div>
+    </div>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" data-validate="profile">
+    {% csrf_token %}
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="{{ user_form.first_name.id_for_label }}">First Name</label>
+        {{ user_form.first_name }}
+        {{ user_form.first_name.errors }}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ user_form.last_name.id_for_label }}">Last Name</label>
+        {{ user_form.last_name }}
+        {{ user_form.last_name.errors }}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ user_form.email.id_for_label }}">Email</label>
+        {{ user_form.email }}
+        {{ user_form.email.errors }}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ profile_form.hostel_block.id_for_label }}">Housing Block / Unit</label>
+        {{ profile_form.hostel_block }}
+        {{ profile_form.hostel_block.errors }}
+      </div>
+
+      <div class="form-group full">
+        <label for="{{ profile_form.avatar.id_for_label }}">Replace Avatar (JPG, PNG, or WEBP, max 2 MB)</label>
+        {{ profile_form.avatar }}
+        {{ profile_form.avatar.errors }}
+      </div>
+
+      {% if profile.avatar %}
+        <div class="form-group full">
+          <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: 500;">
+            {{ profile_form.remove_avatar }} Remove current avatar
+          </label>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="actions-row">
+      <button type="submit" class="btn btn-primary">Save Profile</button>
+      <a href="{% url 'books:catalog' %}" class="btn btn-secondary">Back to Catalog</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

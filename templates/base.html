@@ -1,0 +1,65 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Community Book Exchange Hub{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/library.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{% url 'books:catalog' %}" class="brand">
+        Resident Book &amp; Study Exchange
+        <small>Postgraduate Housing Peer Lending Hub</small>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="{% url 'books:catalog' %}" class="{% if request.resolver_match.url_name == 'catalog' %}active{% endif %}">Catalog</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'books:my_listings' %}" class="{% if request.resolver_match.url_name == 'my_listings' %}active{% endif %}">My Books</a>
+          <a href="{% url 'books:create' %}" class="{% if request.resolver_match.url_name == 'create' %}active{% endif %}">+ List a Book</a>
+          <a href="{% url 'accounts:profile' %}" class="nav-user {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+            {% if user.resident_profile.avatar %}
+              <img src="{{ user.resident_profile.avatar.url }}" alt="{{ user.username }} avatar" class="avatar-sm">
+            {% else %}
+              <span class="avatar-sm avatar-fallback">{{ user.resident_profile.initials }}</span>
+            {% endif %}
+            <span>{{ user.username }}</span>
+          </a>
+          <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="btn-link-nav">Log out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="{% if request.resolver_match.url_name == 'login' %}active{% endif %}">Log in</a>
+          <a href="{% url 'accounts:signup' %}" class="{% if request.resolver_match.url_name == 'signup' %}active{% endif %}">Join Hub</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      Postgraduate Housing Complex &middot; Community Library &amp; Textbook Swap
+    </div>
+  </footer>
+
+  <script src="{% static 'js/book_validation.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

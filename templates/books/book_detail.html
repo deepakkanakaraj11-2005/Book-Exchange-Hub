@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} | Book Exchange Hub{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 0.85rem;">
+  <a href="{% url 'books:catalog' %}">&larr; Back to Catalog</a>
+</div>
+
+<div class="detail-layout">
+  <div class="card">
+    <div class="badge-row" style="margin-bottom: 0.45rem;">
+      {% if book.availability == 'available' %}
+        <span class="badge badge-available">Available</span>
+      {% elif book.availability == 'reserved' %}
+        <span class="badge badge-reserved">Reserved</span>
+      {% else %}
+        <span class="badge badge-borrowed">Borrowed</span>
+      {% endif %}
+      <span class="badge badge-subject">{{ book.get_subject_display }}</span>
+    </div>
+
+    <h1 style="margin: 0.25rem 0 0.2rem; color: var(--forest);">{{ book.title }}</h1>
+    <p style="margin: 0; color: var(--text-muted);">by {{ book.author }}</p>
+
+    <div class="detail-specs">
+      <div>
+        <strong>ISBN</strong>
+        <span>{{ book.isbn }}</span>
+      </div>
+      <div>
+        <strong>Edition</strong>
+        <span>Edition {{ book.edition }}</span>
+      </div>
+      <div>
+        <strong>Copies</strong>
+        <span>{{ book.copy_count }}</span>
+      </div>
+      <div>
+        <strong>Condition</strong>
+        <span>{{ book.get_condition_display }}</span>
+      </div>
+      <div>
+        <strong>Listed By</strong>
+        <span>{{ book.owner.get_full_name|default:book.owner.username }}</span>
+      </div>
+      <div>
+        <strong>Pickup Block</strong>
+        <span>{{ book.pickup_note|default:book.owner.resident_profile.hostel_block }}</span>
+      </div>
+    </div>
+
+    {% if book.notes %}
+      <h2 style="font-size: 1.05rem; margin-bottom: 0.35rem;">Owner Notes</h2>
+      <p style="white-space: pre-line; margin-top: 0;">{{ book.notes }}</p>
+    {% endif %}
+
+    {% if can_manage %}
+      <div class="actions-row" style="margin-top: 1.15rem; padding-top: 0.9rem; border-top: 1px solid var(--border);">
+        <a href="{% url 'books:update' book.pk %}" class="btn btn-secondary">Edit Listing</a>
+        <a href="{% url 'books:delete' book.pk %}" class="btn btn-danger">Delete Listing</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    {% if can_manage %}
+      <h2 style="margin-top: 0; font-size: 1.15rem;">Incoming Borrow / Swap Inquiries ({{ inquiries|length }})</h2>
+      {% if inquiries %}
+        {% for inq in inquiries %}
+          <div class="inquiry-item">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+              <strong>{{ inq.requester_name }} ({{ inq.hostel_unit }})</strong>
+              <span class="badge badge-subject">{{ inq.get_status_display }}</span>
+            </div>
+            <div style="font-size: 0.84rem; color: var(--text-muted); margin: 0.2rem 0;">
+              {{ inq.get_exchange_type_display }} &middot; {{ inq.borrow_days }} day{{ inq.borrow_days|pluralize }} &middot; {{ inq.requester_email }}
+            </div>
+            <p style="margin: 0.35rem 0 0.5rem; font-size: 0.9rem;">{{ inq.message }}</p>
+            {% if inq.status == 'pending' %}
+              <form method="post" action="{% url 'books:inquiry_action' book.pk inq.pk %}" class="actions-row">
+                {% csrf_token %}
+                <button type="submit" name="action" value="accept" class="btn btn-primary btn-sm">Accept &amp; Reserve</button>
+                <button type="submit" name="action" value="decline" class="btn btn-secondary btn-sm">Decline</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      {% else %}
+        <p style="margin: 0; color: var(--text-muted);">No borrow or swap inquiries yet.</p>
+      {% endif %}
+    {% elif book.availability == 'borrowed' %}
+      <h2 style="margin-top: 0; font-size: 1.15rem;">Currently Borrowed</h2>
+      <p style="margin: 0; color: var(--text-muted);">
+        This copy is currently checked out by another resident. Check back when the owner marks it Available again.
+      </p>
+    {% else %}
+      <h2 style="margin-top: 0; font-size: 1.15rem;">Request to Borrow or Swap</h2>
+      <form method="post" data-validate="inquiry">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="{{ inquiry_form.requester_name.id_for_label }}">Your Name</label>
+          {{ inquiry_form.requester_name }}
+          {{ inquiry_form.requester_name.errors }}
+        </div>
+        <div class="form-group">
+          <label for="{{ inquiry_form.requester_email.id_for_label }}">Email</label>
+          {{ inquiry_form.requester_email }}
+          {{ inquiry_form.requester_email.errors }}
+        </div>
+        <div class="form-group">
+          <label for="{{ inquiry_form.hostel_unit.id_for_label }}">Hostel Block / Room</label>
+          {{ inquiry_form.hostel_unit }}
+          {{ inquiry_form.hostel_unit.errors }}
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="{{ inquiry_form.exchange_type.id_for_label }}">Request Type</label>
+            {{ inquiry_form.exchange_type }}
+            {{ inquiry_form.exchange_type.errors }}
+          </div>
+          <div class="form-group">
+            <label for="{{ inquiry_form.borrow_days.id_for_label }}">Days Needed (1&ndash;30)</label>
+            {{ inquiry_form.borrow_days }}
+            {{ inquiry_form.borrow_days.errors }}
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="{{ inquiry_form.message.id_for_label }}">Message to Owner</label>
+          {{ inquiry_form.message }}
+          {{ inquiry_form.message.errors }}
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Send Request</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
