@@ -112,4 +112,9 @@ LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'books:catalog'
 LOGOUT_REDIRECT_URL = 'books:catalog'
 
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = _env_bool('DJANGO_SECURE_COOKIES', default=False)
+    CSRF_COOKIE_SECURE = _env_bool('DJANGO_SECURE_COOKIES', default=False)
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
